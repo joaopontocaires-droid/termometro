@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Termômetro</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Termômetro">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; }
+  body { padding-top: env(safe-area-inset-top); box-sizing: border-box; }
+  iframe { display: block; border: 0; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<iframe id="app" title="Termômetro Financeiro" allow="clipboard-write"></iframe>
+<script>
+  // Abre o Termômetro (Streamlit) aqui dentro. Depois que a senha é digitada uma vez,
+  // o app manda uma chave derivada dela, que fica guardada só neste aparelho.
+  const APP = "https://termometro-financeiro.streamlit.app";
+  const url = new URL(APP + "/");
+  url.searchParams.set("embed", "true");
+  const k = localStorage.getItem("termometro_chave");
+  if (k) url.searchParams.set("k", k);
+  document.getElementById("app").src = url.toString();
+  window.addEventListener("message", (e) => {
+    if (!e.origin.endsWith(".streamlit.app")) return;
+    const c = e.data && e.data.termometro_chave;
+    if (typeof c === "string" && /^[0-9a-f]{64}$/.test(c)) localStorage.setItem("termometro_chave", c);
+  });
+</script>
+</body>
+</html>

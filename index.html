@@ -15,7 +15,7 @@
 <style>
   html, body { margin: 0; height: 100%; background: #fff; }
   body { padding-top: env(safe-area-inset-top); box-sizing: border-box; }
-  iframe { display: block; border: 0; width: 100%; height: 100%; }
+  iframe { display: block; border: 0; width: 100%; height: 100%; height: 100dvh; }
 </style>
 </head>
 <body>
@@ -25,7 +25,6 @@
   // o app manda uma chave derivada dela, que fica guardada só neste aparelho.
   const APP = "https://termometro-financeiro.streamlit.app";
   const url = new URL(APP + "/");
-  url.searchParams.set("embed", "true");
   const k = localStorage.getItem("termometro_chave");
   if (k) url.searchParams.set("k", k);
   document.getElementById("app").src = url.toString();

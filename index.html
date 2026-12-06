@@ -13,26 +13,64 @@
 <link rel="icon" type="image/png" href="icone-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-  html, body { margin: 0; height: 100%; background: #fff; }
-  body { padding-top: env(safe-area-inset-top); box-sizing: border-box; }
-  iframe { display: block; border: 0; width: 100%; height: 100%; height: 100dvh; }
+  html, body { margin: 0; min-height: 100%; background: #fff; color: #222;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 360px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 15vh) 24px 24px;
+    text-align: center; }
+  img { width: 96px; height: 96px; border-radius: 22px; }
+  h1 { font-size: 1.5rem; margin: 16px 0 24px; }
+  input { width: 100%; box-sizing: border-box; font-size: 1.1rem; padding: 12px 14px;
+    border: 1px solid #ccc; border-radius: 10px; }
+  button { width: 100%; margin-top: 12px; font-size: 1.1rem; padding: 12px; border: 0;
+    border-radius: 10px; background: #2e7d32; color: #fff; }
+  p { color: #777; font-size: .9rem; }
+  #form { display: none; }
 </style>
 </head>
 <body>
-<iframe id="app" title="Termômetro Financeiro" allow="clipboard-write"></iframe>
+<main>
+  <img src="icone-180.png" alt="">
+  <h1>Termômetro Financeiro</h1>
+  <form id="form" autocomplete="on">
+    <input id="senha" type="password" placeholder="Senha" autocomplete="current-password" required>
+    <button type="submit">Entrar</button>
+    <p>A senha fica lembrada só neste aparelho.</p>
+  </form>
+  <p id="abrindo">Abrindo…</p>
+</main>
 <script>
-  // Abre o Termômetro (Streamlit) aqui dentro. Depois que a senha é digitada uma vez,
-  // o app manda uma chave derivada dela, que fica guardada só neste aparelho.
-  const APP = "https://termometro-financeiro.streamlit.app";
-  const url = new URL(APP + "/");
-  const k = localStorage.getItem("termometro_chave");
-  if (k) url.searchParams.set("k", k);
-  document.getElementById("app").src = url.toString();
-  window.addEventListener("message", (e) => {
-    if (!e.origin.endsWith(".streamlit.app")) return;
-    const c = e.data && e.data.termometro_chave;
-    if (typeof c === "string" && /^[0-9a-f]{64}$/.test(c)) localStorage.setItem("termometro_chave", c);
-  });
+  // Página com o ícone do Termômetro. Na primeira vez pede a senha e guarda, só neste
+  // aparelho, uma chave derivada dela (HMAC-SHA256; a senha em si não é guardada).
+  // Depois abre o app direto, já liberado pela chave. Para esquecer a senha: #sair.
+  const APP = "https://termometro-financeiro.streamlit.app/";
+  const CHAVE = "termometro_chave";
+  if (location.hash === "#sair") { localStorage.removeItem(CHAVE); history.replaceState(null, "", location.pathname); }
+
+  function abrir(k) { location.replace(APP + "?k=" + encodeURIComponent(k)); }
+
+  async function derivar(senha) {
+    const enc = new TextEncoder();
+    const chave = await crypto.subtle.importKey("raw", enc.encode(senha), { name: "HMAC", hash: "SHA-256" },
+                                                false, ["sign"]);
+    const sig = await crypto.subtle.sign("HMAC", chave, enc.encode("termometro-portao"));
+    return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  const k = localStorage.getItem(CHAVE);
+  if (k) {
+    abrir(k);
+  } else {
+    document.getElementById("abrindo").style.display = "none";
+    document.getElementById("form").style.display = "block";
+    document.getElementById("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const s = document.getElementById("senha").value;
+      if (!s) return;
+      const nova = await derivar(s);
+      localStorage.setItem(CHAVE, nova);
+      abrir(nova);
+    });
+  }
 </script>
 </body>
 </html>

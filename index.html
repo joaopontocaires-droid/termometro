@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Termômetro</title>
+<title>Meu Hub</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Termômetro">
+<meta name="apple-mobile-web-app-title" content="Meu Hub">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff">
-<link rel="apple-touch-icon" href="icone-180.png">
-<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png?v=2">
+<link rel="icon" type="image/png" href="icone-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
   html, body { margin: 0; min-height: 100%; background: #fff; color: #222;
@@ -22,15 +22,15 @@
   input { width: 100%; box-sizing: border-box; font-size: 1.1rem; padding: 12px 14px;
     border: 1px solid #ccc; border-radius: 10px; }
   button { width: 100%; margin-top: 12px; font-size: 1.1rem; padding: 12px; border: 0;
-    border-radius: 10px; background: #2e7d32; color: #fff; }
+    border-radius: 10px; background: #0071e3; color: #fff; }
   p { color: #777; font-size: .9rem; }
   #form { display: none; }
 </style>
 </head>
 <body>
 <main>
-  <img src="icone-180.png" alt="">
-  <h1>Termômetro Financeiro</h1>
+  <img src="icone-180.png?v=2" alt="">
+  <h1>Meu Hub</h1>
   <form id="form" autocomplete="on">
     <input id="senha" type="password" placeholder="Senha" autocomplete="current-password" required>
     <button type="submit">Entrar</button>
@@ -39,10 +39,10 @@
   <p id="abrindo">Abrindo…</p>
 </main>
 <script>
-  // Página com o ícone do Termômetro. Na primeira vez pede a senha e guarda, só neste
+  // Página com o ícone do Meu Hub. Na primeira vez pede a senha e guarda, só neste
   // aparelho, uma chave derivada dela (HMAC-SHA256; a senha em si não é guardada).
   // Depois abre o app direto, já liberado pela chave. Para esquecer a senha: #sair.
-  const APP = "https://termometro-financeiro.streamlit.app/";
+  const APP = "https://central-joaocaires.streamlit.app/";
   const CHAVE = "termometro_chave";
   if (location.hash === "#sair") { localStorage.removeItem(CHAVE); history.replaceState(null, "", location.pathname); }
 
